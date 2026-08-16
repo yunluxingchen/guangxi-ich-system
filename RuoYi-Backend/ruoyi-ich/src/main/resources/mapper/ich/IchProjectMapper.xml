@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.ich.mapper.IchProjectMapper">
+    
+    <resultMap type="IchProject" id="IchProjectResult">
+        <id     property="projectId"       column="project_id"      />
+        <result property="projectNo"       column="project_no"      />
+        <result property="projectName"     column="project_name"    />
+        <result property="projectCategory" column="project_category"/>
+        <result property="protectionLevel" column="protection_level"/>
+        <result property="batchNo"         column="batch_no"        />
+        <result property="regionCode"      column="region_code"     />
+        <result property="regionName"      column="region_name"     />
+        <result property="ethnicGroup"     column="ethnic_group"    />
+        <result property="patternType"     column="pattern_type"    />
+        <result property="projectIntro"    column="project_intro"   />
+        <result property="projectContent"  column="project_content" />
+        <result property="protectionMeasures" column="protection_measures"/>
+        <result property="inheritanceStatus" column="inheritance_status"/>
+        <result property="historicalOrigin" column="historical_origin"/>
+        <result property="currentStatus"   column="current_status"  />
+        <result property="submitBy"        column="submit_by"       />
+        <result property="submitTime"      column="submit_time"     />
+        <result property="publishTime"     column="publish_time"    />
+        <result property="viewCount"       column="view_count"      />
+        <result property="isTop"           column="is_top"          />
+        <result property="coverImage"      column="cover_image"     />
+        <result property="status"          column="status"          />
+        <result property="delFlag"         column="del_flag"        />
+        <result property="createBy"        column="create_by"       />
+        <result property="createTime"      column="create_time"     />
+        <result property="updateBy"        column="update_by"       />
+        <result property="updateTime"      column="update_time"     />
+        <result property="remark"          column="remark"          />
+    </resultMap>
+
+    <sql id="selectIchProjectVo">
+        select project_id, project_no, project_name, project_category, protection_level, batch_no, region_code, region_name, ethnic_group, pattern_type, project_intro, project_content, protection_measures, inheritance_status, historical_origin, current_status, submit_by, submit_time, publish_time, view_count, is_top, cover_image, status, del_flag, create_by, create_time, update_by, update_time, remark from ich_project
+    </sql>
+
+    <select id="selectIchProjectList" parameterType="IchProject" resultMap="IchProjectResult">
+        <include refid="selectIchProjectVo"/>
+        where del_flag = '0'
+        <if test="projectName != null  and projectName != ''">
+            and project_name like concat('%', #{projectName}, '%')
+        </if>
+        <if test="projectCategory != null  and projectCategory != ''">
+            and project_category = #{projectCategory}
+        </if>
+        <if test="protectionLevel != null  and protectionLevel != ''">
+            and protection_level = #{protectionLevel}
+        </if>
+        <if test="currentStatus != null  and currentStatus != ''">
+            and current_status = #{currentStatus}
+        </if>
+        <if test="params != null and params.currentStatusIn != null and params.currentStatusIn != ''">
+            and current_status in
+            <foreach item="s" collection="params.currentStatusIn.split(',')" open="(" separator="," close=")">
+                #{s}
+            </foreach>
+        </if>
+        <if test="submitBy != null and submitBy != ''">
+            and submit_by = #{submitBy}
+        </if>
+        <if test="regionCode != null  and regionCode != ''">
+            and region_code like concat(#{regionCode}, '%')
+        </if>
+        order by is_top desc, create_time desc
+    </select>
+    
+    <select id="selectIchProjectByProjectId" parameterType="Long" resultMap="IchProjectResult">
+        <include refid="selectIchProjectVo"/>
+        where project_id = #{projectId}
+    </select>
+        
+    <insert id="insertIchProject" parameterType="IchProject" useGeneratedKeys="true" keyProperty="projectId">
+        insert into ich_project
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectNo != null and projectNo != ''">project_no,</if>
+            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="projectCategory != null and projectCategory != ''">project_category,</if>
+            <if test="protectionLevel != null and protectionLevel != ''">protection_level,</if>
+            <if test="batchNo != null and batchNo != ''">batch_no,</if>
+            <if test="regionCode != null and regionCode != ''">region_code,</if>
+            <if test="regionName != null and regionName != ''">region_name,</if>
+            <if test="ethnicGroup != null and ethnicGroup != ''">ethnic_group,</if>
+            <if test="patternType != null and patternType != ''">pattern_type,</if>
+            <if test="projectIntro != null and projectIntro != ''">project_intro,</if>
+            <if test="projectContent != null and projectContent != ''">project_content,</if>
+            <if test="protectionMeasures != null and protectionMeasures != ''">protection_measures,</if>
+            <if test="inheritanceStatus != null and inheritanceStatus != ''">inheritance_status,</if>
+            <if test="historicalOrigin != null and historicalOrigin != ''">historical_origin,</if>
+            <if test="currentStatus != null and currentStatus != ''">current_status,</if>
+            <if test="submitBy != null and submitBy != ''">submit_by,</if>
+            <if test="submitTime != null">submit_time,</if>
+            <if test="publishTime != null">publish_time,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="isTop != null">is_top,</if>
+            <if test="coverImage != null and coverImage != ''">cover_image,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectNo != null and projectNo != ''">#{projectNo},</if>
+            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="projectCategory != null and projectCategory != ''">#{projectCategory},</if>
+            <if test="protectionLevel != null and protectionLevel != ''">#{protectionLevel},</if>
+            <if test="batchNo != null and batchNo != ''">#{batchNo},</if>
+            <if test="regionCode != null and regionCode != ''">#{regionCode},</if>
+            <if test="regionName != null and regionName != ''">#{regionName},</if>
+            <if test="ethnicGroup != null and ethnicGroup != ''">#{ethnicGroup},</if>
+            <if test="patternType != null and patternType != ''">#{patternType},</if>
+            <if test="projectIntro != null and projectIntro != ''">#{projectIntro},</if>
+            <if test="projectContent != null and projectContent != ''">#{projectContent},</if>
+            <if test="protectionMeasures != null and protectionMeasures != ''">#{protectionMeasures},</if>
+            <if test="inheritanceStatus != null and inheritanceStatus != ''">#{inheritanceStatus},</if>
+            <if test="historicalOrigin != null and historicalOrigin != ''">#{historicalOrigin},</if>
+            <if test="currentStatus != null and currentStatus != ''">#{currentStatus},</if>
+            <if test="submitBy != null and submitBy != ''">#{submitBy},</if>
+            <if test="submitTime != null">#{submitTime},</if>
+            <if test="publishTime != null">#{publishTime},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="isTop != null">#{isTop},</if>
+            <if test="coverImage != null and coverImage != ''">#{coverImage},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateIchProject" parameterType="IchProject">
+        update ich_project
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectNo != null and projectNo != ''">project_no = #{projectNo},</if>
+            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
+            <if test="projectCategory != null and projectCategory != ''">project_category = #{projectCategory},</if>
+            <if test="protectionLevel != null and protectionLevel != ''">protection_level = #{protectionLevel},</if>
+            <if test="batchNo != null and batchNo != ''">batch_no = #{batchNo},</if>
+            <if test="regionCode != null and regionCode != ''">region_code = #{regionCode},</if>
+            <if test="regionName != null and regionName != ''">region_name = #{regionName},</if>
+            <if test="ethnicGroup != null and ethnicGroup != ''">ethnic_group = #{ethnicGroup},</if>
+            <if test="patternType != null and patternType != ''">pattern_type = #{patternType},</if>
+            <if test="projectIntro != null and projectIntro != ''">project_intro = #{projectIntro},</if>
+            <if test="projectContent != null and projectContent != ''">project_content = #{projectContent},</if>
+            <if test="protectionMeasures != null and protectionMeasures != ''">protection_measures = #{protectionMeasures},</if>
+            <if test="inheritanceStatus != null and inheritanceStatus != ''">inheritance_status = #{inheritanceStatus},</if>
+            <if test="historicalOrigin != null and historicalOrigin != ''">historical_origin = #{historicalOrigin},</if>
+            <if test="currentStatus != null and currentStatus != ''">current_status = #{currentStatus},</if>
+            <if test="submitBy != null and submitBy != ''">submit_by = #{submitBy},</if>
+            <if test="submitTime != null">submit_time = #{submitTime},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+            <if test="coverImage != null and coverImage != ''">cover_image = #{coverImage},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="delFlag != null and delFlag != ''">del_flag = #{delFlag},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+        </trim>
+        where project_id = #{projectId}
+    </update>
+
+    <delete id="deleteIchProjectByProjectId" parameterType="Long">
+        update ich_project set del_flag = '2' where project_id = #{projectId}
+    </delete>
+
+    <delete id="deleteIchProjectByProjectIds" parameterType="Long">
+        update ich_project set del_flag = '2' where project_id in 
+        <foreach item="projectId" collection="array" open="(" separator="," close=")">
+            #{projectId}
+        </foreach>
+    </delete>
+
+    <select id="selectIchProjectByStatus" resultMap="IchProjectResult">
+        <include refid="selectIchProjectVo"/>
+        where del_flag = '0' and current_status = #{status}
+        order by create_time desc
+    </select>
+
+    <update id="updateProjectStatus">
+        update ich_project set current_status = #{status} where project_id = #{projectId}
+    </update>
+
+    <update id="incrementViewCount">
+        update ich_project set view_count = view_count + 1 where project_id = #{projectId}
+    </update>
+
+    <select id="countByRegion" resultType="java.util.Map">
+        select 
+            CASE
+                WHEN region_name REGEXP '^广西.+市' THEN REGEXP_SUBSTR(region_name, '^广西[^市]+市')
+                WHEN region_name IS NOT NULL AND region_name != '' THEN region_name
+                ELSE '未知地区'
+            END as name,
+            count(*) as value 
+        from ich_project 
+        where del_flag = '0' 
+        group by name
+        order by value desc
+    </select>
+
+    <select id="countByCategory" resultType="java.util.Map">
+        select 
+            case project_category
+                when '1' then '民间文学'
+                when '2' then '传统音乐'
+                when '3' then '传统舞蹈'
+                when '4' then '传统戏剧'
+                when '5' then '曲艺'
+                when '6' then '传统体育游艺与杂技'
+                when '7' then '传统美术'
+                when '8' then '传统技艺'
+                when '9' then '传统医药'
+                when '10' then '民俗'
+                else '其他'
+            end as name,
+            count(*) as value
+        from ich_project
+        where del_flag = '0'
+        group by project_category
+        order by value desc
+    </select>
+
+    <select id="countByYear" resultType="java.util.Map">
+        select date_format(create_time, '%Y') as name, count(*) as value
+        from ich_project
+        where del_flag = '0'
+        group by date_format(create_time, '%Y')
+        order by name
+    </select>
+
+    <select id="selectHotProjects" resultMap="IchProjectResult">
+        <include refid="selectIchProjectVo"/>
+        where del_flag = '0' and current_status = '4'
+        order by view_count desc
+        limit #{limit}
+    </select>
+
+</mapper>

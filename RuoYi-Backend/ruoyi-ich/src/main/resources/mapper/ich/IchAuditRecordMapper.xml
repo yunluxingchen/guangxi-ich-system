@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.ich.mapper.IchAuditRecordMapper">
+    
+    <resultMap type="IchAuditRecord" id="IchAuditRecordResult">
+        <id     property="recordId"        column="record_id"       />
+        <result property="businessType"    column="business_type"   />
+        <result property="businessId"      column="business_id"     />
+        <result property="businessName"    column="business_name"   />
+        <result property="fromStatus"      column="from_status"     />
+        <result property="toStatus"        column="to_status"       />
+        <result property="auditOpinion"    column="audit_opinion"   />
+        <result property="auditResult"     column="audit_result"    />
+        <result property="auditBy"         column="audit_by"        />
+        <result property="auditName"       column="audit_name"      />
+        <result property="auditDept"       column="audit_dept"      />
+        <result property="auditRegion"     column="audit_region"    />
+        <result property="auditTime"       column="audit_time"      />
+        <result property="createTime"      column="create_time"     />
+    </resultMap>
+
+    <sql id="selectIchAuditRecordVo">
+        select record_id, business_type, business_id, business_name, from_status, to_status, audit_opinion, audit_result, audit_by, audit_name, audit_dept, audit_region, audit_time, create_time from ich_audit_record
+    </sql>
+
+    <select id="selectIchAuditRecordList" parameterType="IchAuditRecord" resultMap="IchAuditRecordResult">
+        <include refid="selectIchAuditRecordVo"/>
+        <where>  
+            <if test="businessType != null  and businessType != ''"> and business_type = #{businessType}</if>
+            <if test="businessId != null "> and business_id = #{businessId}</if>
+            <if test="auditResult != null  and auditResult != ''"> and audit_result = #{auditResult}</if>
+        </where>
+        order by audit_time desc
+    </select>
+    
+    <select id="selectIchAuditRecordByRecordId" parameterType="Long" resultMap="IchAuditRecordResult">
+        <include refid="selectIchAuditRecordVo"/>
+        where record_id = #{recordId}
+    </select>
+        
+    <insert id="insertIchAuditRecord" parameterType="IchAuditRecord" useGeneratedKeys="true" keyProperty="recordId">
+        insert into ich_audit_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="businessType != null and businessType != ''">business_type,</if>
+            <if test="businessId != null">business_id,</if>
+            <if test="businessName != null and businessName != ''">business_name,</if>
+            <if test="fromStatus != null and fromStatus != ''">from_status,</if>
+            <if test="toStatus != null and toStatus != ''">to_status,</if>
+            <if test="auditOpinion != null and auditOpinion != ''">audit_opinion,</if>
+            <if test="auditResult != null and auditResult != ''">audit_result,</if>
+            <if test="auditBy != null and auditBy != ''">audit_by,</if>
+            <if test="auditName != null and auditName != ''">audit_name,</if>
+            <if test="auditDept != null and auditDept != ''">audit_dept,</if>
+            <if test="auditRegion != null and auditRegion != ''">audit_region,</if>
+            <if test="auditTime != null">audit_time,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="businessType != null and businessType != ''">#{businessType},</if>
+            <if test="businessId != null">#{businessId},</if>
+            <if test="businessName != null and businessName != ''">#{businessName},</if>
+            <if test="fromStatus != null and fromStatus != ''">#{fromStatus},</if>
+            <if test="toStatus != null and toStatus != ''">#{toStatus},</if>
+            <if test="auditOpinion != null and auditOpinion != ''">#{auditOpinion},</if>
+            <if test="auditResult != null and auditResult != ''">#{auditResult},</if>
+            <if test="auditBy != null and auditBy != ''">#{auditBy},</if>
+            <if test="auditName != null and auditName != ''">#{auditName},</if>
+            <if test="auditDept != null and auditDept != ''">#{auditDept},</if>
+            <if test="auditRegion != null and auditRegion != ''">#{auditRegion},</if>
+            <if test="auditTime != null">#{auditTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateIchAuditRecord" parameterType="IchAuditRecord">
+        update ich_audit_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="businessType != null and businessType != ''">business_type = #{businessType},</if>
+            <if test="businessId != null">business_id = #{businessId},</if>
+            <if test="businessName != null and businessName != ''">business_name = #{businessName},</if>
+            <if test="fromStatus != null and fromStatus != ''">from_status = #{fromStatus},</if>
+            <if test="toStatus != null and toStatus != ''">to_status = #{toStatus},</if>
+            <if test="auditOpinion != null and auditOpinion != ''">audit_opinion = #{auditOpinion},</if>
+            <if test="auditResult != null and auditResult != ''">audit_result = #{auditResult},</if>
+            <if test="auditBy != null and auditBy != ''">audit_by = #{auditBy},</if>
+            <if test="auditName != null and auditName != ''">audit_name = #{auditName},</if>
+            <if test="auditDept != null and auditDept != ''">audit_dept = #{auditDept},</if>
+            <if test="auditRegion != null and auditRegion != ''">audit_region = #{auditRegion},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+        </trim>
+        where record_id = #{recordId}
+    </update>
+
+    <delete id="deleteIchAuditRecordByRecordId" parameterType="Long">
+        delete from ich_audit_record where record_id = #{recordId}
+    </delete>
+
+    <delete id="deleteIchAuditRecordByRecordIds" parameterType="Long">
+        delete from ich_audit_record where record_id in 
+        <foreach item="recordId" collection="array" open="(" separator="," close=")">
+            #{recordId}
+        </foreach>
+    </delete>
+
+    <select id="selectAuditRecordsByBusiness" resultMap="IchAuditRecordResult">
+        <include refid="selectIchAuditRecordVo"/>
+        where business_type = #{businessType} and business_id = #{businessId}
+        order by audit_time desc
+    </select>
+
+</mapper>

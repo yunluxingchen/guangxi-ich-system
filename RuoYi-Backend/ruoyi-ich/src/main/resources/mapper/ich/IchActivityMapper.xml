@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.ich.mapper.IchActivityMapper">
+
+    <resultMap type="IchActivity" id="IchActivityResult">
+        <id     property="activityId"         column="activity_id"         />
+        <result property="activityNo"         column="activity_no"         />
+        <result property="activityName"       column="activity_name"       />
+        <result property="activityType"       column="activity_type"       />
+        <result property="activityDesc"       column="activity_desc"       />
+        <result property="coverImage"         column="cover_image"         />
+        <result property="startTime"          column="start_time"          />
+        <result property="endTime"            column="end_time"            />
+        <result property="registrationStart"  column="registration_start"  />
+        <result property="registrationEnd"    column="registration_end"    />
+        <result property="location"           column="location"            />
+        <result property="regionCode"         column="region_code"         />
+        <result property="regionName"         column="region_name"         />
+        <result property="maxParticipants"    column="max_participants"    />
+        <result property="currentParticipants" column="current_participants" />
+        <result property="contactName"        column="contact_name"        />
+        <result property="contactPhone"       column="contact_phone"       />
+        <result property="organizer"          column="organizer"           />
+        <result property="coOrganizer"        column="co_organizer"        />
+        <result property="currentStatus"      column="current_status"      />
+        <result property="isPublic"           column="is_public"           />
+        <result property="viewCount"          column="view_count"          />
+        <result property="status"             column="status"              />
+        <result property="delFlag"            column="del_flag"            />
+        <result property="createBy"           column="create_by"           />
+        <result property="createTime"         column="create_time"         />
+        <result property="updateBy"           column="update_by"           />
+        <result property="updateTime"         column="update_time"         />
+        <result property="remark"             column="remark"              />
+    </resultMap>
+
+    <sql id="selectIchActivityVo">
+        select activity_id, activity_no, activity_name, activity_type, activity_desc, cover_image, start_time, end_time, registration_start, registration_end, location, region_code, region_name, max_participants, current_participants, contact_name, contact_phone, organizer, co_organizer, current_status, is_public, view_count, status, del_flag, create_by, create_time, update_by, update_time, remark from ich_activity
+    </sql>
+
+    <select id="selectIchActivityList" parameterType="IchActivity" resultMap="IchActivityResult">
+        <include refid="selectIchActivityVo"/>
+        where del_flag = '0'
+        <if test="activityName != null and activityName != ''">
+            and activity_name like concat('%', #{activityName}, '%')
+        </if>
+        <if test="activityType != null and activityType != ''">
+            and activity_type = #{activityType}
+        </if>
+        <if test="currentStatus != null and currentStatus != ''">
+            and current_status = #{currentStatus}
+        </if>
+        <if test="regionCode != null and regionCode != ''">
+            and region_code like concat(#{regionCode}, '%')
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="selectIchActivityByActivityId" parameterType="Long" resultMap="IchActivityResult">
+        <include refid="selectIchActivityVo"/>
+        where activity_id = #{activityId}
+    </select>
+
+    <select id="selectPublicActivityList" resultMap="IchActivityResult">
+        <include refid="selectIchActivityVo"/>
+        where del_flag = '0' and is_public = 1 and current_status = '4'
+        order by start_time desc
+    </select>
+
+    <insert id="insertIchActivity" parameterType="IchActivity" useGeneratedKeys="true" keyProperty="activityId">
+        insert into ich_activity
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="activityNo != null and activityNo != ''">activity_no,</if>
+            <if test="activityName != null and activityName != ''">activity_name,</if>
+            <if test="activityType != null and activityType != ''">activity_type,</if>
+            <if test="activityDesc != null and activityDesc != ''">activity_desc,</if>
+            <if test="coverImage != null and coverImage != ''">cover_image,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="registrationStart != null">registration_start,</if>
+            <if test="registrationEnd != null">registration_end,</if>
+            <if test="location != null and location != ''">location,</if>
+            <if test="regionCode != null and regionCode != ''">region_code,</if>
+            <if test="regionName != null and regionName != ''">region_name,</if>
+            <if test="maxParticipants != null">max_participants,</if>
+            <if test="currentParticipants != null">current_participants,</if>
+            <if test="contactName != null and contactName != ''">contact_name,</if>
+            <if test="contactPhone != null and contactPhone != ''">contact_phone,</if>
+            <if test="organizer != null and organizer != ''">organizer,</if>
+            <if test="coOrganizer != null and coOrganizer != ''">co_organizer,</if>
+            <if test="currentStatus != null and currentStatus != ''">current_status,</if>
+            <if test="isPublic != null">is_public,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="activityNo != null and activityNo != ''">#{activityNo},</if>
+            <if test="activityName != null and activityName != ''">#{activityName},</if>
+            <if test="activityType != null and activityType != ''">#{activityType},</if>
+            <if test="activityDesc != null and activityDesc != ''">#{activityDesc},</if>
+            <if test="coverImage != null and coverImage != ''">#{coverImage},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="registrationStart != null">#{registrationStart},</if>
+            <if test="registrationEnd != null">#{registrationEnd},</if>
+            <if test="location != null and location != ''">#{location},</if>
+            <if test="regionCode != null and regionCode != ''">#{regionCode},</if>
+            <if test="regionName != null and regionName != ''">#{regionName},</if>
+            <if test="maxParticipants != null">#{maxParticipants},</if>
+            <if test="currentParticipants != null">#{currentParticipants},</if>
+            <if test="contactName != null and contactName != ''">#{contactName},</if>
+            <if test="contactPhone != null and contactPhone != ''">#{contactPhone},</if>
+            <if test="organizer != null and organizer != ''">#{organizer},</if>
+            <if test="coOrganizer != null and coOrganizer != ''">#{coOrganizer},</if>
+            <if test="currentStatus != null and currentStatus != ''">#{currentStatus},</if>
+            <if test="isPublic != null">#{isPublic},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateIchActivity" parameterType="IchActivity">
+        update ich_activity
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="activityName != null and activityName != ''">activity_name = #{activityName},</if>
+            <if test="activityType != null and activityType != ''">activity_type = #{activityType},</if>
+            <if test="activityDesc != null and activityDesc != ''">activity_desc = #{activityDesc},</if>
+            <if test="coverImage != null and coverImage != ''">cover_image = #{coverImage},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="registrationStart != null">registration_start = #{registrationStart},</if>
+            <if test="registrationEnd != null">registration_end = #{registrationEnd},</if>
+            <if test="location != null and location != ''">location = #{location},</if>
+            <if test="regionCode != null and regionCode != ''">region_code = #{regionCode},</if>
+            <if test="regionName != null and regionName != ''">region_name = #{regionName},</if>
+            <if test="maxParticipants != null">max_participants = #{maxParticipants},</if>
+            <if test="contactName != null and contactName != ''">contact_name = #{contactName},</if>
+            <if test="contactPhone != null and contactPhone != ''">contact_phone = #{contactPhone},</if>
+            <if test="organizer != null and organizer != ''">organizer = #{organizer},</if>
+            <if test="coOrganizer != null and coOrganizer != ''">co_organizer = #{coOrganizer},</if>
+            <if test="currentStatus != null and currentStatus != ''">current_status = #{currentStatus},</if>
+            <if test="isPublic != null">is_public = #{isPublic},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+        </trim>
+        where activity_id = #{activityId}
+    </update>
+
+    <delete id="deleteIchActivityByActivityId" parameterType="Long">
+        update ich_activity set del_flag = '2' where activity_id = #{activityId}
+    </delete>
+
+    <delete id="deleteIchActivityByActivityIds" parameterType="Long">
+        update ich_activity set del_flag = '2' where activity_id in
+        <foreach item="activityId" collection="array" open="(" separator="," close=")">
+            #{activityId}
+        </foreach>
+    </delete>
+
+    <update id="incrementParticipants">
+        update ich_activity set current_participants = current_participants + #{count} where activity_id = #{activityId}
+    </update>
+
+    <update id="decrementParticipants">
+        update ich_activity set current_participants = GREATEST(current_participants - #{count}, 0) where activity_id = #{activityId}
+    </update>
+
+    <update id="incrementViewCount">
+        update ich_activity set view_count = view_count + 1 where activity_id = #{activityId}
+    </update>
+
+</mapper>

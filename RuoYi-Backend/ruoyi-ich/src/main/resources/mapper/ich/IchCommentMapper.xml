@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.ich.mapper.IchCommentMapper">
+
+    <resultMap type="IchComment" id="IchCommentResult">
+        <id     property="commentId"     column="comment_id"     />
+        <result property="projectId"     column="project_id"     />
+        <result property="parentId"      column="parent_id"      />
+        <result property="ancestors"     column="ancestors"      />
+        <result property="content"       column="content"        />
+        <result property="commentBy"     column="comment_by"     />
+        <result property="commentName"   column="comment_name"   />
+        <result property="commentAvatar" column="comment_avatar" />
+        <result property="commentType"   column="comment_type"   />
+        <result property="replyTo"       column="reply_to"       />
+        <result property="replyName"     column="reply_name"     />
+        <result property="likeCount"     column="like_count"     />
+        <result property="isTop"         column="is_top"         />
+        <result property="status"        column="status"         />
+        <result property="delFlag"       column="del_flag"       />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="IchComment" id="IchCommentWithProjectResult" extends="IchCommentResult">
+        <result property="projectName" column="project_name" />
+    </resultMap>
+
+    <sql id="selectIchCommentVo">
+        select comment_id, project_id, parent_id, ancestors, content, comment_by, comment_name, comment_avatar, comment_type, reply_to, reply_name, like_count, is_top, status, del_flag, create_time, update_time from ich_comment
+    </sql>
+
+    <select id="selectIchCommentList" parameterType="IchComment" resultMap="IchCommentWithProjectResult">
+        select c.comment_id, c.project_id, c.parent_id, c.ancestors, c.content, c.comment_by, c.comment_name, c.comment_avatar, c.comment_type, c.reply_to, c.reply_name, c.like_count, c.is_top, c.status, c.del_flag, c.create_time, c.update_time, p.project_name
+        from ich_comment c
+        left join ich_project p on c.project_id = p.project_id
+        where c.del_flag = '0'
+        <if test="projectId != null"> and c.project_id = #{projectId}</if>
+        <if test="commentName != null and commentName != ''"> and c.comment_name like concat('%', #{commentName}, '%')</if>
+        <if test="status != null and status != ''"> and c.status = #{status}</if>
+        <if test="commentType != null and commentType != ''"> and c.comment_type = #{commentType}</if>
+        <if test="commentBy != null"> and c.comment_by = #{commentBy}</if>
+        order by c.is_top desc, c.create_time desc
+    </select>
+
+    <select id="selectIchCommentByCommentId" parameterType="Long" resultMap="IchCommentResult">
+        <include refid="selectIchCommentVo"/>
+        where comment_id = #{commentId}
+    </select>
+
+    <select id="selectTopCommentsByProjectId" parameterType="Long" resultMap="IchCommentResult">
+        <include refid="selectIchCommentVo"/>
+        where del_flag = '0' and status = '0' and project_id = #{projectId} and parent_id = 0
+        order by is_top desc, create_time desc
+    </select>
+
+    <select id="selectChildrenComments" parameterType="Long" resultMap="IchCommentResult">
+        <include refid="selectIchCommentVo"/>
+        where del_flag = '0' and status = '0' and parent_id = #{parentId}
+        order by create_time asc
+    </select>
+
+    <select id="selectPendingComments" resultMap="IchCommentWithProjectResult">
+        select c.comment_id, c.project_id, c.parent_id, c.ancestors, c.content, c.comment_by, c.comment_name, c.comment_avatar, c.comment_type, c.reply_to, c.reply_name, c.like_count, c.is_top, c.status, c.del_flag, c.create_time, c.update_time, p.project_name
+        from ich_comment c
+        left join ich_project p on c.project_id = p.project_id
+        where c.del_flag = '0' and c.status = '1'
+        order by c.create_time desc
+    </select>
+
+    <insert id="insertIchComment" parameterType="IchComment" useGeneratedKeys="true" keyProperty="commentId">
+        insert into ich_comment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">project_id,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="ancestors != null and ancestors != ''">ancestors,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="commentBy != null">comment_by,</if>
+            <if test="commentName != null and commentName != ''">comment_name,</if>
+            <if test="commentAvatar != null and commentAvatar != ''">comment_avatar,</if>
+            <if test="commentType != null and commentType != ''">comment_type,</if>
+            <if test="replyTo != null">reply_to,</if>
+            <if test="replyName != null and replyName != ''">reply_name,</if>
+            <if test="likeCount != null">like_count,</if>
+            <if test="isTop != null">is_top,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectId != null">#{projectId},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="ancestors != null and ancestors != ''">#{ancestors},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="commentBy != null">#{commentBy},</if>
+            <if test="commentName != null and commentName != ''">#{commentName},</if>
+            <if test="commentAvatar != null and commentAvatar != ''">#{commentAvatar},</if>
+            <if test="commentType != null and commentType != ''">#{commentType},</if>
+            <if test="replyTo != null">#{replyTo},</if>
+            <if test="replyName != null and replyName != ''">#{replyName},</if>
+            <if test="likeCount != null">#{likeCount},</if>
+            <if test="isTop != null">#{isTop},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateIchComment" parameterType="IchComment">
+        update ich_comment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where comment_id = #{commentId}
+    </update>
+
+    <delete id="deleteIchCommentByCommentId" parameterType="Long">
+        update ich_comment set del_flag = '2' where comment_id = #{commentId}
+    </delete>
+
+    <delete id="deleteIchCommentByCommentIds" parameterType="Long">
+        update ich_comment set del_flag = '2' where comment_id in
+        <foreach item="commentId" collection="array" open="(" separator="," close=")">
+            #{commentId}
+        </foreach>
+    </delete>
+
+    <update id="incrementLikeCount">
+        update ich_comment set like_count = like_count + 1 where comment_id = #{commentId}
+    </update>
+
+</mapper>

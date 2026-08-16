@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.ich.mapper.IchInheritorMapper">
+
+    <resultMap type="IchInheritor" id="IchInheritorResult">
+        <id     property="inheritorId"    column="inheritor_id"    />
+        <result property="inheritorNo"    column="inheritor_no"    />
+        <result property="inheritorName"  column="inheritor_name"  />
+        <result property="gender"         column="gender"          />
+        <result property="birthDate"      column="birth_date"      />
+        <result property="idCard"         column="id_card"         />
+        <result property="ethnicGroup"    column="ethnic_group"    />
+        <result property="education"      column="education"       />
+        <result property="projectId"      column="project_id"      />
+        <result property="projectName"    column="project_name"    />
+        <result property="inheritorLevel" column="inheritor_level" />
+        <result property="batchNo"        column="batch_no"        />
+        <result property="regionCode"     column="region_code"     />
+        <result property="regionName"     column="region_name"     />
+        <result property="address"        column="address"         />
+        <result property="phone"          column="phone"           />
+        <result property="email"          column="email"           />
+        <result property="workUnit"       column="work_unit"       />
+        <result property="inheritanceStory" column="inheritance_story" />
+        <result property="artSkills"      column="art_skills"      />
+        <result property="honors"         column="honors"          />
+        <result property="photoUrl"       column="photo_url"       />
+        <result property="currentStatus"  column="current_status"  />
+        <result property="submitBy"       column="submit_by"       />
+        <result property="userId"         column="user_id"         />
+        <result property="status"         column="status"          />
+        <result property="delFlag"        column="del_flag"        />
+        <result property="createBy"       column="create_by"       />
+        <result property="createTime"     column="create_time"     />
+        <result property="updateBy"       column="update_by"       />
+        <result property="updateTime"     column="update_time"     />
+        <result property="remark"         column="remark"          />
+    </resultMap>
+
+    <sql id="selectIchInheritorVo">
+        select inheritor_id, inheritor_no, inheritor_name, gender, birth_date, id_card, ethnic_group, education, project_id, project_name, inheritor_level, batch_no, region_code, region_name, address, phone, email, work_unit, inheritance_story, art_skills, honors, photo_url, current_status, submit_by, user_id, status, del_flag, create_by, create_time, update_by, update_time, remark from ich_inheritor
+    </sql>
+
+    <select id="selectIchInheritorList" parameterType="IchInheritor" resultMap="IchInheritorResult">
+        <include refid="selectIchInheritorVo"/>
+        where del_flag = '0'
+        <if test="inheritorName != null and inheritorName != ''">
+            and inheritor_name like concat('%', #{inheritorName}, '%')
+        </if>
+        <if test="inheritorLevel != null and inheritorLevel != ''">
+            and inheritor_level = #{inheritorLevel}
+        </if>
+        <if test="currentStatus != null and currentStatus != ''">
+            and current_status = #{currentStatus}
+        </if>
+        <if test="params != null and params.currentStatusIn != null and params.currentStatusIn != ''">
+            and current_status in
+            <foreach item="s" collection="params.currentStatusIn.split(',')" open="(" separator="," close=")">
+                #{s}
+            </foreach>
+        </if>
+        <if test="userId != null">
+            and user_id = #{userId}
+        </if>
+        <if test="regionCode != null and regionCode != ''">
+            and region_code like concat(#{regionCode}, '%')
+        </if>
+        <if test="projectId != null">
+            and project_id = #{projectId}
+        </if>
+        <if test="ethnicGroup != null and ethnicGroup != ''">
+            and ethnic_group = #{ethnicGroup}
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="selectIchInheritorByInheritorId" parameterType="Long" resultMap="IchInheritorResult">
+        <include refid="selectIchInheritorVo"/>
+        where inheritor_id = #{inheritorId}
+    </select>
+
+    <select id="selectInheritorsByProjectId" parameterType="Long" resultMap="IchInheritorResult">
+        <include refid="selectIchInheritorVo"/>
+        where del_flag = '0' and project_id = #{projectId}
+    </select>
+
+    <select id="selectInheritorByUserId" parameterType="Long" resultMap="IchInheritorResult">
+        <include refid="selectIchInheritorVo"/>
+        where del_flag = '0' and user_id = #{userId}
+    </select>
+
+    <insert id="insertIchInheritor" parameterType="IchInheritor" useGeneratedKeys="true" keyProperty="inheritorId">
+        insert into ich_inheritor
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="inheritorNo != null and inheritorNo != ''">inheritor_no,</if>
+            <if test="inheritorName != null and inheritorName != ''">inheritor_name,</if>
+            <if test="gender != null and gender != ''">gender,</if>
+            <if test="birthDate != null">birth_date,</if>
+            <if test="idCard != null and idCard != ''">id_card,</if>
+            <if test="ethnicGroup != null and ethnicGroup != ''">ethnic_group,</if>
+            <if test="education != null and education != ''">education,</if>
+            <if test="projectId != null">project_id,</if>
+            <if test="projectName != null and projectName != ''">project_name,</if>
+            <if test="inheritorLevel != null and inheritorLevel != ''">inheritor_level,</if>
+            <if test="batchNo != null and batchNo != ''">batch_no,</if>
+            <if test="regionCode != null and regionCode != ''">region_code,</if>
+            <if test="regionName != null and regionName != ''">region_name,</if>
+            <if test="address != null and address != ''">address,</if>
+            <if test="phone != null and phone != ''">phone,</if>
+            <if test="email != null and email != ''">email,</if>
+            <if test="workUnit != null and workUnit != ''">work_unit,</if>
+            <if test="inheritanceStory != null and inheritanceStory != ''">inheritance_story,</if>
+            <if test="artSkills != null and artSkills != ''">art_skills,</if>
+            <if test="honors != null and honors != ''">honors,</if>
+            <if test="photoUrl != null and photoUrl != ''">photo_url,</if>
+            <if test="currentStatus != null and currentStatus != ''">current_status,</if>
+            <if test="submitBy != null">submit_by,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="delFlag != null and delFlag != ''">del_flag,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="inheritorNo != null and inheritorNo != ''">#{inheritorNo},</if>
+            <if test="inheritorName != null and inheritorName != ''">#{inheritorName},</if>
+            <if test="gender != null and gender != ''">#{gender},</if>
+            <if test="birthDate != null">#{birthDate},</if>
+            <if test="idCard != null and idCard != ''">#{idCard},</if>
+            <if test="ethnicGroup != null and ethnicGroup != ''">#{ethnicGroup},</if>
+            <if test="education != null and education != ''">#{education},</if>
+            <if test="projectId != null">#{projectId},</if>
+            <if test="projectName != null and projectName != ''">#{projectName},</if>
+            <if test="inheritorLevel != null and inheritorLevel != ''">#{inheritorLevel},</if>
+            <if test="batchNo != null and batchNo != ''">#{batchNo},</if>
+            <if test="regionCode != null and regionCode != ''">#{regionCode},</if>
+            <if test="regionName != null and regionName != ''">#{regionName},</if>
+            <if test="address != null and address != ''">#{address},</if>
+            <if test="phone != null and phone != ''">#{phone},</if>
+            <if test="email != null and email != ''">#{email},</if>
+            <if test="workUnit != null and workUnit != ''">#{workUnit},</if>
+            <if test="inheritanceStory != null and inheritanceStory != ''">#{inheritanceStory},</if>
+            <if test="artSkills != null and artSkills != ''">#{artSkills},</if>
+            <if test="honors != null and honors != ''">#{honors},</if>
+            <if test="photoUrl != null and photoUrl != ''">#{photoUrl},</if>
+            <if test="currentStatus != null and currentStatus != ''">#{currentStatus},</if>
+            <if test="submitBy != null">#{submitBy},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="delFlag != null and delFlag != ''">#{delFlag},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateIchInheritor" parameterType="IchInheritor">
+        update ich_inheritor
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="inheritorName != null and inheritorName != ''">inheritor_name = #{inheritorName},</if>
+            <if test="gender != null and gender != ''">gender = #{gender},</if>
+            <if test="birthDate != null">birth_date = #{birthDate},</if>
+            <if test="idCard != null and idCard != ''">id_card = #{idCard},</if>
+            <if test="ethnicGroup != null and ethnicGroup != ''">ethnic_group = #{ethnicGroup},</if>
+            <if test="education != null and education != ''">education = #{education},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            <if test="projectName != null and projectName != ''">project_name = #{projectName},</if>
+            <if test="inheritorLevel != null and inheritorLevel != ''">inheritor_level = #{inheritorLevel},</if>
+            <if test="batchNo != null and batchNo != ''">batch_no = #{batchNo},</if>
+            <if test="regionCode != null and regionCode != ''">region_code = #{regionCode},</if>
+            <if test="regionName != null and regionName != ''">region_name = #{regionName},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="email != null and email != ''">email = #{email},</if>
+            <if test="workUnit != null and workUnit != ''">work_unit = #{workUnit},</if>
+            <if test="inheritanceStory != null and inheritanceStory != ''">inheritance_story = #{inheritanceStory},</if>
+            <if test="artSkills != null and artSkills != ''">art_skills = #{artSkills},</if>
+            <if test="honors != null and honors != ''">honors = #{honors},</if>
+            <if test="photoUrl != null and photoUrl != ''">photo_url = #{photoUrl},</if>
+            <if test="currentStatus != null and currentStatus != ''">current_status = #{currentStatus},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+        </trim>
+        where inheritor_id = #{inheritorId}
+    </update>
+
+    <delete id="deleteIchInheritorByInheritorId" parameterType="Long">
+        update ich_inheritor set del_flag = '2' where inheritor_id = #{inheritorId}
+    </delete>
+
+    <delete id="deleteIchInheritorByInheritorIds" parameterType="Long">
+        update ich_inheritor set del_flag = '2' where inheritor_id in
+        <foreach item="inheritorId" collection="array" open="(" separator="," close=")">
+            #{inheritorId}
+        </foreach>
+    </delete>
+
+    <update id="updateInheritorStatus">
+        update ich_inheritor set current_status = #{status} where inheritor_id = #{inheritorId}
+    </update>
+
+    <select id="countByRegion" resultType="java.util.Map">
+        select region_name as name, count(*) as value
+        from ich_inheritor
+        where del_flag = '0'
+        group by region_code, region_name
+        order by value desc
+    </select>
+
+    <select id="countByLevel" resultType="java.util.Map">
+        select
+            case inheritor_level
+                when '1' then '国家级'
+                when '2' then '自治区级'
+                when '3' then '市级'
+                when '4' then '县级'
+                else '其他'
+            end as name,
+            count(*) as value
+        from ich_inheritor
+        where del_flag = '0'
+        group by inheritor_level
+        order by inheritor_level
+    </select>
+
+</mapper>
