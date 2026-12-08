@@ -1,258 +1,173 @@
 # 广西非物质文化遗产资源管理系统
 
-基于 RuoYi-Vue3 框架开发的广西非遗资源管理系统，实现非遗项目的数字化管理、多级审核、权限控制、互动展示与数据统计。
+基于 RuoYi-Vue 3.8.7 二次开发的广西非遗资源管理系统，面向自治区—市—县—乡镇多级文化管理部门，实现非遗项目申报、多级审核、传承人管理、数字展厅、活动报名与数据统计。
 
-## 技术栈
+## 功能特性
+
+- **非遗项目管理**：项目编号、类别、保护级别、批次、所属地域、民族、纹样类型、图文详情、封面与多媒体资源统一维护
+- **多级审核状态机**：`草稿 → 乡镇初审 → 县级复审 → 市级终审 → 自治区发布 → 已归档`，任何一级驳回进入「已驳回」，修改后可重新提交；状态更新与审核日志在同一事务内落库
+- **审核留痕**：独立审核记录表保存 `from_status`、`to_status`、`audit_by`、`audit_opinion`、`audit_time`，可还原项目完整流转时间线
+- **传承人管理**：传承人档案、级别、关联项目与审核流转，并提供传承人个人工作台（个人中心 / 我的项目 / 活动参与）
+- **数字展厅**：已发布项目的公开列表与详情页，支持按类别、级别、民族筛选，详情页聚合项目信息、多媒体、传承人与评论
+- **活动与报名**：活动发布、公开列表、在线报名 / 取消 / 确认 / 签到
+- **评论互动**：树形评论、点赞、评论审核
+- **多媒体资源**：通过 `business_type + business_id` 多态关联，同一张资源表同时服务项目与传承人
+- **数据统计**：概览、地区分布、类别占比、年度趋势、热门项目，前端使用 ECharts 渲染
+- **权限体系**：RuoYi 原生 RBAC（菜单权限 + `@PreAuthorize` 按钮权限），内置超级管理员、非遗管理员、传承人、公众用户四类角色
+- **地域数据权限（预留）**：已扩展 `sys_user` / `sys_dept` 的 `region_code`、角色「6-按地域」类型与 `RegionDataScopeAspect` 切面，当前版本默认未启用
+
+### 角色与测试账号
+
+| 账号 | 密码 | 角色 | 说明 |
+|------|------|------|------|
+| `admin` | `admin123` | 超级管理员 | 系统内置，拥有全部菜单 |
+| `ichadmin` | `admin123` | 非遗管理员 | 项目管理、传承人、活动、审核 |
+| `inheritor` | `admin123` | 非遗传承人 | 传承人工作台，管理本人项目 |
+| `visitor` | `admin123` | 公众用户 | 数字展厅、活动报名、评论 |
+| `gxadmin` | `admin123` | 非遗传承人 + 公众用户 | 多角色联调账号 |
+| `public1` 等 | `admin123` | 公众用户 | 评论演示账号 |
+
+> 以上账号与密码均取自初始化脚本内的真实数据，首次登录后建议修改。
+
+## 环境要求
+
+- JDK 8（`pom.xml` 中 `java.version=1.8`，JDK 11 亦可运行）
+- MySQL 8.0+
+- Redis 5.0+（登录态、验证码、字典缓存依赖 Redis）
+- Node.js 14 / 16（前端为 Vue CLI 4.4.6，Node 17+ 需额外处理 OpenSSL）
+- Maven 3.6+
+
+## 安装
+
+### 1. 克隆仓库
+
+```bash
+git clone https://github.com/yunluxingchen/-.git guangxi-ich-system
+cd guangxi-ich-system
+```
+
+### 2. 初始化数据库
+
+仓库提供与开发环境一致的完整初始化脚本，包含表结构、菜单、角色权限，以及 22 个非遗项目、21 位传承人的演示数据：
+
+```bash
+mysql -uroot -p --default-character-set=utf8mb4 < sql/ry-vue-init.sql
+```
+
+脚本会创建数据库 `ry-vue`（字符集 `utf8mb4`）。`sql/` 目录下同时保留了 `ich_*.sql`、`fix_*.sql` 等历史脚本，用于理解表结构与增量修复，日常部署直接使用上面的初始化脚本即可。
+
+### 3. 修改数据源
+
+`RuoYi-Backend/ruoyi-admin/src/main/resources/application-druid.yml` 默认连接 `localhost:3306/ry-vue`，账号 `root/root`，请改为本机 MySQL 账号密码。
+
+## 启动
 
 ### 后端
-- Spring Boot 2.7.x
-- Spring Security
-- MyBatis-Plus
-- JWT
-- Redis
-- MySQL 8.0
+
+```bash
+cd RuoYi-Backend
+mvn clean package -DskipTests
+java -jar ruoyi-admin/target/ruoyi-admin.jar
+```
+
+也可以在 IDEA 中直接运行 `ruoyi-admin` 模块的 `com.ruoyi.RuoYiApplication`。
+
+后端默认地址：<http://localhost:8080>
 
 ### 前端
-- Vue3 (Composition API)
-- Vue Router
-- Pinia
-- Element Plus
-- ECharts
-- Axios
+
+```bash
+cd RuoYi-Backend/ruoyi-ui
+npm install --registry=https://registry.npmmirror.com
+npm run dev
+```
+
+前端默认地址：<http://localhost:80>，`VUE_APP_BASE_API=/dev-api` 由 `vue.config.js` 代理到 `http://localhost:8080`。企业内网或 npm 源较慢时，可保留上面的镜像参数。
+
+## 配置
+
+### 数据库与 Redis
+
+- 数据源：`application-druid.yml` 中的 `master.url` / `username` / `password`
+- Redis：`application.yml` 中的 `spring.redis`（默认 `localhost:6379`，无密码）
+- 服务端口：`application.yml` 中的 `server.port`（默认 8080）
+
+### 文件上传
+
+`application.yml` 中的 `ruoyi.profile` 是上传根目录，默认 `D:/ruoyi/uploadPath`。首次运行前请确保目录存在，并按实际系统修改路径（Linux 示例：`/home/ruoyi/uploadPath`）。数据库中的 `/profile/upload/...` 文件地址即指向该目录，**演示用的图片与音视频文件体积较大，未包含在仓库中**。
+
+### 前端代理与发布环境
+
+开发环境在 `.env.development` 中配置 `VUE_APP_BASE_API = '/dev-api'`，代理目标在 `vue.config.js`；生产环境在 `.env.production` 中把接口前缀改为 `/prod-api`，与 Nginx 转发规则保持一致。
+
+### 验证码
+
+登录默认开启验证码，开关为 `sys_config` 中的 `sys.account.captchaEnabled`。修改后需清理 Redis 中 `sys_config:*` 缓存才会生效。
 
 ## 项目结构
 
 ```
-ruoyi-ich/                          # 后端模块
-├── src/main/java/com/ruoyi/ich/
-│   ├── aspect/                     # 数据权限拦截器
-│   │   └── RegionDataScopeAspect.java
-│   ├── controller/                 # 控制器
-│   │   ├── IchProjectController.java
-│   │   └── IchStatisticsController.java
-│   ├── domain/                     # 实体类
-│   │   ├── IchProject.java
-│   │   ├── IchInheritor.java
-│   │   ├── IchAuditRecord.java
-│   │   ├── IchMediaResource.java
-│   │   ├── IchComment.java
-│   │   ├── IchActivity.java
-│   │   └── IchActivitySignup.java
-│   ├── mapper/                     # Mapper接口
-│   │   ├── IchProjectMapper.java
-│   │   └── ...
-│   └── service/                    # Service接口和实现
-│       ├── IIchProjectService.java
-│       └── impl/
-│           └── IchProjectServiceImpl.java
-└── src/main/resources/mapper/ich/  # Mapper XML
-
-ruoyi-ui/                           # 前端模块
-├── src/views/ich/
-│   ├── project/
-│   │   └── index.vue               # 项目管理页面
-│   ├── exhibition/
-│   │   ├── projects.vue            # 数字展厅列表
-│   │   └── detail.vue              # 项目详情页
-│   └── statistics/
-│       └── index.vue               # 统计页面
-└── src/api/ich/
-    ├── project.js
-    └── statistics.js
-
+RuoYi-Backend/
+├── ruoyi-admin/                # 启动模块（application.yml / application-druid.yml）
+├── ruoyi-common/               # 通用工具、注解与常量
+├── ruoyi-framework/            # 安全、JWT、AOP、数据源等框架配置
+├── ruoyi-system/               # 系统管理（用户、角色、菜单、字典）
+├── ruoyi-quartz/               # 定时任务
+├── ruoyi-generator/            # 代码生成器
+├── ruoyi-ich/                  # 非遗业务模块
+│   ├── controller/             # 项目、传承人、媒体、评论、活动、审核、统计接口
+│   ├── domain/                 # 实体类
+│   ├── mapper/                 # Mapper 接口
+│   ├── service/                # 业务层（含多级审核状态机）
+│   ├── aspect/                 # RegionDataScopeAspect（地域权限预留）
+│   └── resources/mapper/ich/   # MyBatis XML
+├── ruoyi-ui/                   # 前端（Vue2 + Element UI）
+│   ├── src/api/ich/            # 非遗接口封装
+│   ├── src/views/ich/          # 非遗相关页面（20+）
+│   └── vue.config.js
+└── sql/                        # 若依基础 SQL（ry_20231130.sql、quartz.sql）
 sql/
-└── ich_system.sql                  # 数据库脚本
+└── ry-vue-init.sql             # 一键初始化脚本（表结构 + 菜单权限 + 演示数据）
 ```
 
-## 快速开始
+## 技术栈
 
-### 1. 环境准备
+| 类别 | 技术 |
+|------|------|
+| 后端框架 | Spring Boot 2.5.15 + Spring Security + JWT |
+| ORM | MyBatis（XML）+ MyBatis-Plus 注解 |
+| 数据库 | MySQL 8.0 + Druid 连接池 |
+| 缓存 | Redis（登录态、验证码、字典） |
+| 前端框架 | Vue 2.6 + Vue Router 3 + Vuex 3 |
+| UI 组件 | Element UI 2.15 |
+| 图表 | ECharts 5.4 |
+| 构建 | Maven / Vue CLI 4.4 |
 
-- JDK 1.8+
-- MySQL 8.0+
-- Redis 5.0+
-- Node.js 16+
-- Maven 3.6+
+## 开发规范
 
-### 2. 数据库初始化
+### 新增接口时
 
-```bash
-# 创建数据库并执行脚本
-mysql -u root -p < sql/ich_system.sql
-```
+1. 在 `ruoyi-ich` 中新增 `domain` / `mapper` / `service` / `controller`，Mapper XML 放在 `resources/mapper/ich/`
+2. 接口权限使用 `@PreAuthorize("@ss.hasPermi('ich:xxx:yyy')")`，**必须同步在 `sys_menu` 中注册权限标识并分配给角色**，否则按钮点击会返回 403 且前端没有提示
+3. 前端在 `src/api/ich/` 增加接口封装、`src/views/ich/` 增加页面，并在「菜单管理」中配置路由组件路径
 
-### 3. 后端配置
+### 审核状态
 
-编辑 `ruoyi-admin/src/main/resources/application.yml`:
+项目状态常量集中在 `IchProjectServiceImpl`，流转为 `0 → 1 → 2 → 3 → 4 → 5`，`-1` 为已驳回。`submitProject` 只允许草稿 / 已驳回提交；`auditProject` 按「当前状态 + 审核结果」决定下一跳，两个方法均带 `@Transactional`，保证状态与审核日志原子落库。
 
-```yaml
-# 数据源配置
-spring:
-  datasource:
-    type: com.alibaba.druid.pool.DruidDataSource
-    driverClassName: com.mysql.cj.jdbc.Driver
-    druid:
-      master:
-        url: jdbc:mysql://localhost:3306/guangxi_ich?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-        username: root
-        password: your_password
+### 数据库字符集
 
-  # Redis配置
-  redis:
-    host: localhost
-    port: 6379
-    password: 
-    database: 0
+建库统一使用 `utf8mb4`（`utf8mb4_general_ci`），导入脚本时加 `--default-character-set=utf8mb4`，避免中文乱码。
 
-# 文件上传配置
-ruoyi:
-  profile: D:/ruoyi/uploadPath
-```
+## 部署
 
-### 4. 启动后端
+1. **打包前端**：`cd RuoYi-Backend/ruoyi-ui && npm run build:prod`，产物在 `dist/`
+2. **打包后端**：`cd RuoYi-Backend && mvn clean package -DskipTests`，产物 `ruoyi-admin/target/ruoyi-admin.jar`
+3. **Nginx**：托管 `dist/` 静态资源，并把 `/prod-api/` 反向代理到 `http://127.0.0.1:8080/`
+4. **启动后端**：`nohup java -jar ruoyi-admin.jar > log.out 2>&1 &`
 
-```bash
-# 进入后端目录
-cd ruoyi-admin
+Nginx 配置示例：
 
-# 编译运行
-mvn spring-boot:run
-```
-
-后端服务默认运行在 http://localhost:8080
-
-### 5. 前端配置
-
-编辑 `ruoyi-ui/.env.development`:
-
-```env
-VITE_APP_BASE_API = '/dev-api'
-```
-
-编辑 `ruoyi-ui/vite.config.js` 配置代理:
-
-```javascript
-server: {
-  proxy: {
-    '/dev-api': {
-      target: 'http://localhost:8080',
-      changeOrigin: true,
-      rewrite: (path) => path.replace(/^\/dev-api/, '')
-    }
-  }
-}
-```
-
-### 6. 启动前端
-
-```bash
-# 进入前端目录
-cd ruoyi-ui
-
-# 安装依赖
-npm install
-
-# 启动开发服务器
-npm run dev
-```
-
-前端服务默认运行在 http://localhost:80
-
-## 核心功能说明
-
-### 1. 地域数据权限
-
-系统实现了基于 `region_code` 的数据权限隔离：
-
-- 用户表增加 `region_code` 字段
-- 角色数据权限类型增加 "6-按地域"
-- `RegionDataScopeAspect` 拦截器自动拼接地域查询条件
-- 上级管理员可查看下级所有数据
-
-### 2. 多级审核流程
-
-项目审核状态流转：
-```
-草稿 → 乡镇初审 → 县级复审 → 市级终审 → 自治区发布 → 已归档
-```
-
-支持驳回操作，驳回后可重新编辑提交。
-
-### 3. 广西特色字段
-
-- **所属民族**：壮族、瑶族、苗族、侗族等12个民族
-- **纹样类型**：壮锦纹样、铜鼓纹样、刺绣纹样等
-- **四级地域**：自治区-市-县-乡联动选择
-- **保护级别**：国家级、自治区级、市级、县级
-
-### 4. 数字展厅
-
-- 卡片式展示已发布项目
-- 支持按类别、级别、民族筛选
-- 详情页包含图文、音视频展示
-- 在线评论互动功能
-
-### 5. 数据统计
-
-- 广西各市非遗项目分布柱状图
-- 非遗类别占比饼图
-- 年度申报趋势折线图
-- 热门项目访问排行榜
-
-## 默认账号
-
-| 账号 | 密码 | 角色 | 地域 |
-|------|------|------|------|
-| gxadmin | admin123 | 自治区管理员 | 450000 |
-| gladmin | admin123 | 市级管理员 | 450300 |
-| ysadmin | admin123 | 县级管理员 | 450321 |
-| inheritor1 | admin123 | 传承人 | 450321 |
-| public1 | admin123 | 公众用户 | 450321 |
-
-## API接口
-
-### 非遗项目接口
-
-- `GET /ich/project/list` - 查询项目列表
-- `GET /ich/project/{id}` - 获取项目详情
-- `POST /ich/project` - 新增项目
-- `PUT /ich/project` - 修改项目
-- `DELETE /ich/project/{ids}` - 删除项目
-- `PUT /ich/project/submit/{id}` - 提交审核
-- `PUT /ich/project/audit` - 审核项目
-- `GET /ich/project/public/list` - 公开项目列表
-- `GET /ich/project/public/detail/{id}` - 公开项目详情
-
-### 统计接口
-
-- `GET /ich/statistics/overview` - 统计概览
-- `GET /ich/statistics/byRegion` - 按地区统计
-- `GET /ich/statistics/byCategory` - 按类别统计
-- `GET /ich/statistics/byYear` - 按年份统计
-- `GET /ich/statistics/hotProjects` - 热门项目
-
-## 部署说明
-
-### 生产环境部署
-
-1. **打包前端**
-```bash
-cd ruoyi-ui
-npm run build:prod
-```
-
-2. **打包后端**
-```bash
-cd ruoyi-admin
-mvn clean package
-```
-
-3. **部署到服务器**
-- 将 `ruoyi-admin/target/ruoyi-admin.jar` 上传到服务器
-- 将 `ruoyi-ui/dist` 目录上传到服务器
-- 配置 Nginx 反向代理
-
-4. **Nginx配置示例**
 ```nginx
 server {
     listen 80;
@@ -264,44 +179,20 @@ server {
     }
 
     location /prod-api/ {
-        proxy_pass http://localhost:8080/;
+        proxy_pass http://127.0.0.1:8080/;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
     }
 }
 ```
 
-5. **启动后端服务**
-```bash
-nohup java -jar ruoyi-admin.jar > log.out 2>&1 &
-```
+## 常见问题
 
-## 开发文档
+- **登录报错 / 验证码不显示**：确认 Redis 已启动，且 `sys.account.captchaEnabled` 与 Redis 中的缓存一致
+- **前端 80 端口被占用**：修改 `vue.config.js` 中的 `port`，或使用 `npm run dev -- --port 8081`
+- **页面图片不显示**：`/profile/upload/**` 由 `ruoyi.profile` 指向的目录提供，仓库未包含演示文件，重新上传即可
+- **编译失败**：高版本 JDK 请切换到 JDK 8（或 11）后重新构建
 
-### 添加新模块
+## License
 
-1. 在 `ruoyi-ich` 模块中创建实体类
-2. 创建 Mapper 接口和 XML
-3. 创建 Service 接口和实现
-4. 创建 Controller
-5. 在前端创建对应的 API 和页面
-
-### 数据权限使用
-
-在 Controller 方法上添加 `@DataScope` 注解：
-
-```java
-@DataScope(deptAlias = "d")
-@GetMapping("/list")
-public TableDataInfo list(IchProject ichProject) {
-    // 会自动根据用户地域编码过滤数据
-}
-```
-
-## 许可证
-
-MIT License
-
-## 联系方式
-
-如有问题，请提交 Issue 或联系项目维护者。
+MIT，详见 [LICENSE](LICENSE)。项目基于 [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue)（MIT）二次开发。

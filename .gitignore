@@ -80,6 +80,17 @@ Thumbs.db
 application-*.yml
 !application-druid.yml.example
 !application.yml.example
+# 数据源配置随仓库提供（默认本地开发配置，部署时请修改账号密码）
+!RuoYi-Backend/ruoyi-admin/src/main/resources/application-druid.yml
 *.jks
 *.p12
 *.key
+
+######################################################################
+# 本地遗留文件（不参与版本库）
+# 早期 Vue3 迁移草稿与重复目录，完整可运行代码在 RuoYi-Backend/ 下
+/RuoYi-Vue3/
+/ruoyi-ui/
+/ruoyi-ich/
+# 个人面试准备资料，不公开
+/面试准备-项目讲解稿.md
