@@ -59,14 +59,19 @@ module.exports = {
       }
     },
     plugins: [
-      // http://doc.ruoyi.vip/ruoyi-vue/other/faq.html#使用gzip解压缩静态文件
-      new CompressionPlugin({
-        cache: false,                   // 不启用文件缓存
-        test: /\.(js|css|html)?$/i,     // 压缩文件格式
-        filename: '[path].gz[query]',   // 压缩后的文件名
-        algorithm: 'gzip',              // 使用gzip压缩
-        minRatio: 0.8                   // 压缩率小于1才会压缩
-      })
+      // OpenSSL 3（Node 17+）移除了 md4，旧版 compression-webpack-plugin 构建 gzip 时会报错，
+      // 因此仅在 Node 16 及以下启用 gzip 预压缩；Node 17+ 由 Nginx 等服务器实时压缩
+      ...(Number(process.versions.node.split('.')[0]) < 17
+        ? [
+            new CompressionPlugin({
+              cache: false,                 // 不启用文件缓存
+              test: /\.(js|css|html)?$/i,   // 压缩文件格式
+              filename: '[path].gz[query]', // 压缩后的文件名
+              algorithm: 'gzip',            // 使用gzip压缩
+              minRatio: 0.8                 // 压缩率小于1才会压缩
+            })
+          ]
+        : [])
     ],
   },
   chainWebpack(config) {

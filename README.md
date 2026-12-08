@@ -34,7 +34,7 @@
 - JDK 8（`pom.xml` 中 `java.version=1.8`，JDK 11 亦可运行）
 - MySQL 8.0+
 - Redis 5.0+（登录态、验证码、字典缓存依赖 Redis）
-- Node.js 14 / 16（前端为 Vue CLI 4.4.6，Node 17+ 需额外处理 OpenSSL）
+- Node.js 16+（前端为 Vue CLI 4.4.6，Node 18 已验证可安装、构建与启动；Node 17+ 会自动关闭 gzip 预压缩以规避 OpenSSL 3 移除 md4 的问题）
 - Maven 3.6+
 
 ## 安装
@@ -42,7 +42,7 @@
 ### 1. 克隆仓库
 
 ```bash
-git clone https://github.com/yunluxingchen/-.git guangxi-ich-system
+git clone https://github.com/yunluxingchen/guangxi-ich-system.git
 cd guangxi-ich-system
 ```
 
@@ -191,7 +191,8 @@ server {
 - **登录报错 / 验证码不显示**：确认 Redis 已启动，且 `sys.account.captchaEnabled` 与 Redis 中的缓存一致
 - **前端 80 端口被占用**：修改 `vue.config.js` 中的 `port`，或使用 `npm run dev -- --port 8081`
 - **页面图片不显示**：`/profile/upload/**` 由 `ruoyi.profile` 指向的目录提供，仓库未包含演示文件，重新上传即可
-- **编译失败**：高版本 JDK 请切换到 JDK 8（或 11）后重新构建
+- **后端编译失败**：高版本 JDK 请切换到 JDK 8（或 11）后重新构建
+- **前端报 `digital envelope routines::unsupported`**：`vue.config.js` 已针对 Node 17+ 关闭 gzip 预压缩，默认不会出现；若自行修改过该文件，可临时设置 `NODE_OPTIONS=--openssl-legacy-provider`（Windows：`set NODE_OPTIONS=...`）后重试
 
 ## License
 
